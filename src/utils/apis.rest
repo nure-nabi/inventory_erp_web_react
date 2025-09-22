@@ -1,0 +1,159 @@
+### fetch category
+GET http://localhost:8000/api/getCategory
+
+### fetch category
+GET http://localhost:8000/api/getSubCategory
+### fetch category and subvcategory
+GET http://localhost:8000/api/getCateSubAll
+
+
+
+### delete ledger 
+GET  http://localhost:8000/api/getLedgerVendor
+Content-Type: application/json
+### save general ledge
+POST http://localhost:8000/api/saveGeneralLedger
+Content-Type: application/json
+
+{
+       "GlDesc":"Nabi",
+       "GlCategory":"Customer",
+       "SalesmanId":"1",
+       "CreditLimit":"1000",
+       "Address":"Siraharamoul",
+       "MobileNo":"9869502131",
+       "Email":"nure09@gmail.com",
+       "DOB":"2025-10-12",
+       "Gender":"Male",
+       "Status":"1",
+       "EnterBy":"Nure",
+       "EnterDate":"2025-10-12",
+       "Gadget":"Laptop",
+       "GLImage":"No"
+}
+
+### delete ledger 
+DELETE http://localhost:8000/api/deleteLedgerById/58
+Content-Type: application/json
+
+
+//{"GlDesc":"Nure  asdfsdf ","GlCategory":"Customer","MobileNo":"9878887777c","Address":"asdfv","Email":"Nure09@gmail.comv","DOB":"2025-08-13","Gender":"female"}
+
+### save general ledge
+POST http://localhost:8000/api/updateLedger/72
+Content-Type: application/json
+
+{
+       "GlDesc":"Nure  asdfsdf ",
+       "GlCategory":"Customer",
+       "MobileNo":"9878887777",
+       "Address":"asdfv",
+       "Email":"Nure09@gmail.comv",
+       "DOB":"2025-08-13",
+       "Gender":"female"
+}
+
+////
+
+
+### updateStatusLedger
+POST http://localhost:8000/api/updateStatusLedger/72
+Content-Type: application/json
+
+{
+       "Status":0
+}
+
+### save unit
+POST http://localhost:8000/api/saveUnit
+Content-Type: application/json
+
+{
+       "UnitDesc":"Package",
+       "Status":1,
+       "EnterBy":"Nure",
+       "EnterDate":"2025-10-12"
+}
+### getUnit
+get http://localhost:8000/api/getUnit
+Content-Type: application/json
+
+
+### save unit
+POST http://localhost:8000/api/updateUnit/1
+Content-Type: application/json
+
+{
+       "UnitDesc":"Pcs1"
+}
+
+
+### getGodwn
+get http://localhost:8000/api/getGodown
+Content-Type: application/json
+
+
+### save godown
+POST http://localhost:8000/api/saveGodown
+Content-Type: application/json
+
+{"GodownDesc":"sdsdfsaffdf","Status":"1","EnterBy":"nure","EnterDate":"2025-08-17"}
+
+### save godown
+POST http://localhost:8000/api/updateStatusGodown/1
+Content-Type: application/json
+
+{
+       "Status":1
+}
+
+### product
+get http://localhost:8000/api/getProduct
+Content-Type: application/json
+
+
+
+### Save Purchase aster
+POST http://localhost:8000/api/storePurchaseMaster
+Content-Type: application/json
+
+{
+       "VoucherNo":"PI-100",
+       "VDate":"2025-10-12",
+       "VTime":"2025-10-12",
+       "DueDate":"2025-10-12",
+       "LedgerId":"81",
+       "PartyName":"d",
+       "CurrencyRate":"10.0",
+       "BasicAmount":"100.0",
+       "NetAmount":"1000.0",
+       "PaymentType":"Cash",
+       "Remarks":"remarks",
+       "EnterBy":"Nure",
+       "EnterDate":"",
+       "Gadget":"PC",
+       "IsBillCancel":"No",
+       "PGImg":"no"
+}
+
+### Voucher no
+get http://localhost:8000/api/getVoucher
+Content-Type: application/json
+
+### Voucher no generateVoucherNumber
+get http://localhost:8000/api/getProductByVoucherNo/PI-0017
+Content-Type: application/json
+
+### Voucher no 
+get http://localhost:8000/api/generateVoucherNumber
+Content-Type: application/json
+
+////{VoucherNo}
+
+### Purchase master details by voucher number 
+get http://localhost:8000/api/getPurchaseInvoiceMasterByVoucherNo/PI-0028
+Content-Type: application/json
+
+### Purchase invoice report by data
+get http://localhost:8000/api/getPurchaseInvoiceByDate/2025-09-14
+Content-Type: application/json
