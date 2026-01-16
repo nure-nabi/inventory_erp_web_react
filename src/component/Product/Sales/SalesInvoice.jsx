@@ -51,6 +51,7 @@ export const SalesInvoice = ({value}) => {
   const [productList, setproductList] = useState([]);
   const [voucherList, setVoucherList] = useState([]);
   const [voucherNo, setVoucherNo] = useState([]);
+ 
   const [getProductList, setGetProductList] = useState([]);
   const [inputValue, setInputValue] = useState("");
   const [ledgerValue, setLedgerValue] = useState("");
@@ -373,6 +374,7 @@ const getCurrentDate = () => {
     fetchProduct();
   }, []);
 
+  
   //getVoucher
   const fetchVoucher = async () => {
     const response = await apiRequest("/getSalesInvoiceVoucher", false);
@@ -588,7 +590,7 @@ const getCurrentDate = () => {
         PartyName: ledgerId.LedgerName,
         CurrencyRate: "10.0",
         BasicAmount: totalBalane,
-        NetAmount: totalNetAmt,
+        NetAmount: parseFloat(totalQty * totalBalane),
         PaymentType: "Cash",
         Remarks: remarks,
         EnterBy: "Nure",

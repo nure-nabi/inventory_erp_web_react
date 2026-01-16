@@ -6,10 +6,14 @@ import { IoIosCart, IoIosPeople } from "react-icons/io";
 import { RiCustomerService2Fill } from "react-icons/ri";
 import { apiRequest } from "../ApiHelper/apiCall";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, LabelList, LineChart, Line, PieChart, Pie, Legend, Cell } from 'recharts';
+import { MdClear } from "react-icons/md";
 
 export const DashboardContaint = () => {
   const [ledgerCustomer, setLedgerCustmer] = useState([]);
   const [ledgerVendor, setLedgerVendor] = useState([]);
+   const [sales, setSales] = useState([]);
+   const [salesToday, setSalesToday] = useState([]);
+   const [todaySaleDialog,setTodaySaleDialog] = useState(false)
   const [ledgerId, setLedgerId] = useState({
     LedgerId: "",
     LedgerName: "",
@@ -25,11 +29,51 @@ export const DashboardContaint = () => {
         total_amount: led.total_amount,
         ledger_category: led.ledger_category,
       }));
+
       setLedgerCustmer(ledger);
       console.log(ledger.length.toString());
     }
   };
-
+//getSalesMaster
+  const fetchSalesMaster = async () => {
+    const response = await apiRequest("/getSalesInvoiceMasterLimit10", false);
+    if (response.success) {
+      const product = response.data.map((info) => ({
+        VoucherNo: info.VoucherNo,
+        EnterDate: info.EnterDate,
+        PartyName: info.PartyName,
+        BasicAmount: info.BasicAmount,
+        NetAmount:info.NetAmount,
+        PaymentType: info.PaymentType,
+        EnterBy: info.EnterBy,
+        EnterBy: info.EnterBy,
+        
+      }));
+      setSales(product);
+    }
+  };
+  //getSalesMaster
+  const onhandleSalesToday = async (voucher) => {
+    setTodaySaleDialog(true)
+    const response = await apiRequest(`/getSalesInvoiceToday/${voucher}`, false);
+    if (response.success) {
+      const product = response.data.map((info) => ({
+        VoucherNo: info.VoucherNo,
+        EnterDate: info.EnterDate,
+        Qty: info.Qty,
+        BasicAmount: info.BasicAmount,
+        NetAmount: info.NetAmount,
+        ProductDesc: info.product.ProductDesc,
+        EnterBy: info.EnterBy,
+        
+      }));
+      setSalesToday(product);
+    }
+  };
+ 
+  useEffect(()=>{
+  fetchSalesMaster()
+  },[])
   useEffect(() => {
     fetchLedgerCustomer();
   }, []);
@@ -50,15 +94,18 @@ export const DashboardContaint = () => {
   useEffect(() => {
     fetchLedgerVendor();
   }, []);
+  let totalAmount = 0;
+  let salesTodayTotal = 0;
+  let qtyTotal = 0;
   return (
     <>
-      <div className="flex flex-col h-screen w-full px-5">
-        <div className="font-medium text-2xl px-2 py-1 text-start">
+      <div className="flex flex-col h-screen w-full px-5  bg-blue-100">
+        <div className="font-medium text-2xl px-2 py-1 text-start ">
           Dashboard
         </div>
 
-        <div className="flex-3 flex-row">
-          <div className="flex">
+        <div className="flex gap-2  bg-blue-100">
+          <div className="flex-3">
           <div className=" flex-col">
             <div className="grid grid-cols-3 gap-3 w-full">
               <div className="bg-white flex flex-col rounded-sm px-3 py-3 items-start justify-start">
@@ -103,16 +150,64 @@ export const DashboardContaint = () => {
                 </div>
               </div>
             </div>
+            {/* today sales */}
+             <div className="flex flex-col mt-2 bg-slate-100">
+              <h2 className="text-2xl font-semibold py-1 text-blue-500 text-start">Today Sales</h2>
+              <table className="w-full">
+                <thead className="bg-green-800 text-sm text-white px-2">
+                  <tr className="py-2">
+                    <th className="w-[50px] py-2 ">Sn</th>
+                    <th className="w-[100px] text-start ">Voucher No</th>
+                    <th className="w-[200px] text-start">PartyName</th>
+                    <th className="w-[180px] text-start">Date</th>
+                    <th className="w-[50px] text-end">PaymentType</th>
+                    <th className="w-[100px] text-end px-1">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {
+                    sales.map((info,index)=>{
+                      totalAmount += parseFloat(info.NetAmount)
+                     return (
+                       <tr
+                       onClick={()=>onhandleSalesToday(info.VoucherNo)}
+                        key={index} className={`hover:bg-slate-400 text-sm hover:text-white hover:cursor-pointer ${index % 2 === 0?"bg-slate-200" : "bg-slate-300"}`}>
+                        <td className="py-1 ">{index+1}</td>
+                        <td className="w-[100px] text-start">{info.VoucherNo}</td>
+                        <td className="w-[100px] text-start">{info.PartyName}</td>
+                        <td className="w-[100px] text-start">{info.EnterDate}</td>
+                        <td className="w-[100px] text-end">{info.PaymentType}</td>
+                        <td className="w-[100px] text-end px-1">{info.NetAmount}</td>
+                      </tr>
+                     )
+                    })}
+                    <tr className="bg-white text-sm">
+                      <td className="text-end text-sm text-orange-400 font-bold py-1 px-1">Total</td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                      <td></td>
+                      <td className="text-end text-sm font-bold px-1  text-orange-400">{totalAmount}</td>
+                    </tr>
+                </tbody>
+              </table>
+             </div>
+             {/* end today sales */}
             {/* custome top and vendor */}
-            <div className="grid grid-cols-2 w-full mt-2 gap-2">
+            <div className="grid grid-cols-2 w-full mt-2 gap-2 mb-2">
               <div className="flex flex-col">
-                <h2 className="text-start text-md font-semibold mb-1 text-blue-500">
-                  Top ten customer
+                <div className="flex justify-between items-center">
+                  <h2 className="text-start text-2xl font-semibold mb-1 text-blue-500">
+                  Top Ten Customer
                 </h2>
+                <h2 className="text-start text-sm font-semibold mb-1 text-blue-500 hover:cursor-pointer hover:bg-gray-100 hover:text-black hover:px-5 transition-colors duration-200">
+                  Show All
+                </h2>
+                </div>
                 <table>
-                  <thead className="bg-black text-sm text-white px-2">
+                  <thead className="bg-green-800 text-sm text-white px-2">
                     <tr>
-                      <th className="text-start  px-1">Name</th>
+                      <th className="text-start  px-1 py-2 ">Name</th>
                       <th className="text-start">Category</th>
                       <th className="text-end  px-1">Amount</th>
                     </tr>
@@ -124,11 +219,11 @@ export const DashboardContaint = () => {
                       return (
                         <tr
                           key={index}
-                          className={`  ${
+                          className={` hover:bg-slate-400 hover:text-white text-sm ${
                             index % 2 === 0 ? "bg-gray-200" : "bg-gray-50"
                           }`}
                         >
-                          <td className="text-start  px-1">
+                          <td className="text-start  px-1 py-1 ">
                             {led.ledger_name}
                           </td>
                           <td className="text-start">{led.ledger_category}</td>
@@ -136,22 +231,27 @@ export const DashboardContaint = () => {
                         </tr>
                       );
                     })}
-                    <tr className="bg-slate-400">
-                      <td className="text-start px-1">Total</td>
+                    <tr className="bg-white text-sm">
+                      <td className="text-start text-orange-400 px-1 py-1 font-bold ">Total</td>
                       <td></td>
-                      <td className="text-end px-1">{totalAmtCus}</td>
+                      <td className="text-end px-1 font-bold text-orange-400">{totalAmtCus}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
               <div className="flex flex-col">
-                <h2 className="text-start text-md font-semibold mb-1 text-blue-500">
-                  Top ten Vendor
+                <div className="flex justify-between items-center">
+                  <h2 className="text-start text-2xl font-semibold mb-1 text-blue-500">
+                  Top Ten Vendor
                 </h2>
+                <h2 className="text-start text-sm font-semibold mb-1 text-blue-500 hover:cursor-pointer hover:bg-gray-100 hover:text-black hover:px-5 transition-colors duration-200">
+                  Show All
+                </h2>
+                </div>
                 <table>
-                  <thead className="bg-black text-sm text-white px-2">
-                    <tr>
-                      <th className="text-start  px-1">Name</th>
+                  <thead className="bg-green-800 text-sm text-white px-2">
+                    <tr className="text-sm">
+                      <th className="text-start  px-1 py-2 ">Name</th>
                       <th className="text-start">Category</th>
                       <th className="text-end  px-1">Amount</th>
                     </tr>
@@ -163,11 +263,11 @@ export const DashboardContaint = () => {
                       return (
                         <tr
                           key={index}
-                          className={`  ${
+                          className={` hover:bg-slate-400 text-sm hover:text-white hover:cursor-pointer ${
                             index % 2 === 0 ? "bg-gray-200" : "bg-gray-50"
                           }`}
                         >
-                          <td className="text-start  px-1">
+                          <td className="text-start  px-1 py-1 ">
                             {led.ledger_name}
                           </td>
                           <td className="text-start">{led.ledger_category}</td>
@@ -175,10 +275,10 @@ export const DashboardContaint = () => {
                         </tr>
                       );
                     })}
-                    <tr className="bg-slate-400">
-                      <td className="text-start px-1">Total</td>
+                    <tr className="bg-white text-sm">
+                      <td className="text-start px-1 py-1 font-bold text-orange-400">Total</td>
                       <td></td>
-                      <td className="text-end px-1">{totalAmtVen}</td>
+                      <td className="text-end px-1 font-bold text-orange-400">{totalAmtVen}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -220,6 +320,86 @@ export const DashboardContaint = () => {
 
         
       </div>
+      {/* Voucher */}
+            {todaySaleDialog && (
+              <div className="fixed inset-0 bg-transparent bg-opacity-50 flex items-center justify-center  z-50">
+                <div className="bg-white rounded shadow-xl w-full max-w-md">
+                  <div className="flex flex-col">
+                    <div className="flex justify-between items-center px-2 py-0.5 bg-gradient-to-r from-green-800 text-white to-green-800 ">
+                      <h2>Today Sales Report</h2>
+                      <MdClear
+                        onClick={() => {
+                          setTodaySaleDialog(false);
+                        }}
+                        className="text-white cursor-pointer"
+                      />
+                    </div>
+                    
+                    <table className="  px-10">
+                      <thead>
+                        <tr className="bg-gray-100 text-left text-gray-800 px-2 py-5 font-bold text-sm">
+                          <td className="w-[50px] text-center py-1 ">S.N</td>
+                          <td className="w-[100px] text-start py-1 ">Voucher</td>
+                          <td className="w-[200px] text-start py-1 ">Product</td>
+                          <td className="w-[100px] text-start py-1 ">Date</td>
+                          <td className="w-[50px] text-end py-1 ">Qty</td>
+                          <td className="w-[150px] text-end py-1 px-1 ">Amount</td>
+
+                        </tr>
+                      </thead>
+                      <tbody className="px-3">
+                        {salesToday.map((product, index) => {
+                          salesTodayTotal += parseFloat(product.NetAmount)
+                          qtyTotal += parseFloat(product.Qty)
+                          return (
+                             <tr
+                          key={index}
+                            onClick={(e) => {
+                             
+                            }}
+                            className="hover:bg-green-100 text-sm transition-colors cursor-pointer   text-left font-medium px-3 border border-b-1 border-slate-200"
+                          >
+                            <td className=" text-center">{index + 1}</td>
+                            <td className=" text-start">
+                              {product.VoucherNo}
+                            </td>
+                            <td className=" text-start">
+                              {product.ProductDesc}
+                            </td>
+                            <td className=" text-start">
+                              {product.EnterDate.substring(0,10)}
+                            </td>
+                            <td className="text-end">
+                              {product.Qty}
+                            </td>
+                            <td className=" text-end px-1">
+                              {product.NetAmount}
+                            </td>
+                          </tr>
+                          )
+                        })}
+                        <tr className="border border-b-1 border-slate-200">
+                          <td className="text-sm font-bold">Total</td>
+                          <td></td>
+                          <td></td>
+                          <td></td>
+                          <td className="text-sm font-bold text-end">{qtyTotal}</td>
+                          <td className="text-sm font-bold text-end">{salesTodayTotal}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <div className="flex mb-1 mt-1 justify-end items-end px-5">
+                      <button
+                      className="bg-green-700 text-white py-1 rounded hover:bg-green-800 px-5 hover:cursor-pointer"
+                      onClick={()=>setTodaySaleDialog(false)}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
     </>
   );
 };
@@ -253,7 +433,7 @@ const TopCustomersPieChart = ({ data }) => {
   "#EF4444", "#8B5CF6", "#14B8A6", "#EAB308", "#F43F5E"
 ];
   return (
-    <div className="w-full h-[400px] bg-white p-4 rounded shadow">
+    <div className="w-full h-[400px] bg-white p-4 rounded shadow mt-2">
       <h2 className="text-lg font-semibold mb-4">Top 10 Customers (Pie Chart)</h2>
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
